@@ -1,31 +1,31 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../../hooks/useAuth'
-import { supabase } from '../../services/supabaseClient'
-import DeleteAccountModal from '../../components/DeleteAccountModal/DeleteAccountModal'
-import './Account.css'
-import { Header } from '../../components/Header/Header'
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
+import { supabase } from '../../services/supabaseClient';
+import DeleteAccountModal from '../../components/DeleteAccountModal/DeleteAccountModal';
+import './Account.css';
+import { Header } from '../../components/Header/Header';
 
 interface UserProfile {
-  email: string
-  created_at: string
-  full_name?: string
+  email: string;
+  created_at: string;
+  full_name?: string;
 }
 
 export function Account() {
-  const { user } = useAuth()
-  const navigate = useNavigate()
-  const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   useEffect(() => {
     if (!user) {
-      navigate('/login')
-      return
+      navigate('/login');
+      return;
     }
-    loadProfile()
-  }, [user, navigate])
+    loadProfile();
+  }, [user, navigate]);
 
   const loadProfile = async () => {
     try {
@@ -33,33 +33,33 @@ export function Account() {
         .from('profiles')
         .select('*')
         .eq('id', user?.id)
-        .single()
+        .single();
 
-      if (error) throw error
-      setProfile(data)
+      if (error) throw error;
+      setProfile(data);
     } catch (error) {
-      console.error('Erreur chargement profil:', error)
+      console.error('Erreur chargement profil:', error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleDeleteAccount = () => {
-    setShowDeleteModal(true)
-  }
+    setShowDeleteModal(true);
+  };
 
   const handleDeleteSuccess = () => {
-    setShowDeleteModal(false)
-    navigate('/register', { state: { message: 'Compte supprimé avec succès' } })
-  }
+    setShowDeleteModal(false);
+    navigate('/register', { state: { message: 'Compte supprimé avec succès' } });
+  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-FR', {
       year: 'numeric',
       month: 'long',
       day: 'numeric'
-    })
-  }
+    });
+  };
 
   if (loading) {
     return (
@@ -72,7 +72,7 @@ export function Account() {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -131,5 +131,5 @@ export function Account() {
         )}
       </div>
     </div>
-  )
+  );
 }

@@ -1,5 +1,6 @@
 .animal-detail-container {
-  width: calc(100vw - 1rem);
+  width: 100vw;
+  overflow-x: hidden;
   margin: 0 auto;
   background: var(--color-gray-50);
   min-height: 100vh;

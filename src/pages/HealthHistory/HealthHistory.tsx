@@ -77,9 +77,12 @@ export function HealthHistory() {
 
   if (loading) {
     return (
-      <div className="health-history-loading">
-        <div className="spinner"></div>
-        <p>Chargement de l’historique de santé...</p>
+      <div className="health-history-page">
+        <Header />
+        <div className="health-history-loading">
+          <div className="loading-spinner"></div>
+          <p>Chargement de l'historique de santé...</p>
+        </div>
       </div>
     );
   }
@@ -87,7 +90,7 @@ export function HealthHistory() {
   return (
     <div className="health-history-page">
       <Header />
-      <div className='health-history-container'>
+      <div className="health-history-container">
         <div className="page-header">
           <div className="header-title-section">
             <div className="header-icon">🏥</div>
@@ -102,6 +105,7 @@ export function HealthHistory() {
               className={`toggle-btn ${viewMode === 'gallery' ? 'active' : ''}`}
               onClick={() => setViewMode('gallery')}
             >
+              <span className="toggle-icon">🖼️</span>
               Vue galerie
             </button>
             <button
@@ -109,6 +113,7 @@ export function HealthHistory() {
               className={`toggle-btn ${viewMode === 'list' ? 'active' : ''}`}
               onClick={() => setViewMode('list')}
             >
+              <span className="toggle-icon">📋</span>
               Vue liste
             </button>
           </div>
@@ -120,6 +125,14 @@ export function HealthHistory() {
           <HealthGallery issues={filteredIssues} />
         ) : (
           <HealthList issues={filteredIssues} />
+        )}
+
+        {filteredIssues.length === 0 && !loading && (
+          <div className="no-results">
+            <div className="no-results-icon">🔍</div>
+            <h3>Aucun résultat trouvé</h3>
+            <p>Aucun problème de santé ne correspond à vos critères de recherche.</p>
+          </div>
         )}
       </div>
     </div>
