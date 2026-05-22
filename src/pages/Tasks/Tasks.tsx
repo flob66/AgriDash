@@ -65,6 +65,7 @@ export function Tasks() {
     setLoadingReminders(true);
     try {
       const data = await getTaskReminders(taskId);
+      console.log('qqqqq', allTasks)
       const remindersWithTask: ReminderWithTask[] = data.map(r => ({
         ...r,
         task_title: allTasks.find(t => t.id === r.task_id)?.title || 'Tâche inconnue',

@@ -100,6 +100,13 @@ export async function updateTask(taskId: number, task: Partial<TaskInput>): Prom
 }
 
 export async function deleteTask(taskId: number): Promise<void> {
+  const { error: remindersError } = await supabase
+    .from('reminders')
+    .delete()
+    .eq('task_id', taskId);
+
+  if (remindersError) throw remindersError;
+  
   const { error } = await supabase
     .from('tasks')
     .delete()

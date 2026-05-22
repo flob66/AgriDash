@@ -1,4 +1,5 @@
 import './AnimalFilters.css';
+import { MicrophoneButton } from '../../components/Micro/MicrophoneButton';
 
 interface Filters {
   search: string;
@@ -47,6 +48,21 @@ const AnimalFilters = ({ filters, onFilterChange }: AnimalFiltersProps) => {
     }
   };
 
+  const handleVoiceSearch = (text: string) => {
+    let searchText = text.trim().toLowerCase();
+    
+    const stopWords = ['recherche', 'cherche', 'trouve', 'animal', 'nommé', 'appelé'];
+    stopWords.forEach(word => {
+      searchText = searchText.replace(new RegExp(`\\b${word}\\b`, 'gi'), '');
+    });
+    
+    searchText = searchText.replace(/\s+/g, ' ').trim();
+    
+    if (searchText) {
+      onFilterChange({ search: searchText });
+    }
+  };
+
   return (
     <div className="animal-filters">
       <div className="filters-container">
@@ -73,6 +89,11 @@ const AnimalFilters = ({ filters, onFilterChange }: AnimalFiltersProps) => {
                 ×
               </button>
             )}
+            <MicrophoneButton 
+              onResult={handleVoiceSearch}
+              buttonSize="medium"
+              className="search-microphone"
+            />
           </div>
         </div>
 

@@ -107,8 +107,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
+  min-height: calc(100vh - 80px);
   gap: var(--spacing-4);
+  width: 100vw;
 }
 
 .loading-spinner {

@@ -67,8 +67,6 @@ export function Account() {
         <Header />
         <div className="account-container">
           <div className="loading-spinner">
-            <div className="spinner"></div>
-            <p>Chargement de votre profil...</p>
           </div>
         </div>
       </div>

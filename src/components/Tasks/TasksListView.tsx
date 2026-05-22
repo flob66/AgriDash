@@ -39,6 +39,7 @@ export function TasksListView({ tasks, onEdit, onDelete, onInfo }: TasksListView
     <div className="tasks-list-view">
       <div className="list-header">
         <div className="header-title">Tâche</div>
+        <div className="header-title">Description</div>
         <div className="header-date">Date d'échéance</div>
         <div className="header-status">Statut</div>
         <div className="header-actions">Actions</div>
@@ -49,7 +50,9 @@ export function TasksListView({ tasks, onEdit, onDelete, onInfo }: TasksListView
           <div key={task.id} className="list-row">
             <div className="row-title">
               <strong>{task.title}</strong>
-              {task.description && <span className="task-desc-preview">{task.description.substring(0, 50)}</span>}
+            </div>
+            <div className="row-title">
+              <strong>{task.description}</strong>
             </div>
             <div className="row-date">{formatDate(task.due_date)}</div>
             <div className="row-status">

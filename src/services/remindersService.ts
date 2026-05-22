@@ -10,6 +10,7 @@ export interface Reminder {
 }
 
 export interface ReminderWithTask extends Reminder {
+  tasks?: any;
   task_title: string;
 }
 

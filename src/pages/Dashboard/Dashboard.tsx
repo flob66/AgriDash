@@ -19,8 +19,11 @@ import {
   deleteCustomSection,
   updateSectionsOrder,
   type DashboardSection,
+  type CustomField,
 } from '../../services/dashboardCustomSectionsService';
 import './Dashboard.css';
+import { EditSectionModal } from '../../components/Dashboard/EditSectionModal';
+import { updateCustomSection } from '../../services/dashboardCustomSectionsService';
 
 export function Dashboard() {
   const { user } = useAuth();
@@ -37,6 +40,8 @@ export function Dashboard() {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [config, setConfig] = useState<KeyInfoConfig | null>(null);
   const [showConfigModal, setShowConfigModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingSection, setEditingSection] = useState<{ id: number; title: string; fields: CustomField[] } | null>(null);
 
   const userName = user?.email?.split('@')[0] || "Utilisateur";
 
@@ -88,6 +93,7 @@ export function Dashboard() {
 
   useEffect(() => {
     if (user) loadSections();
+    console.log('dragOverIndex', dragOverIndex)
   }, [user]);
 
   const loadSections = async () => {
@@ -161,6 +167,23 @@ export function Dashboard() {
     await updateKeyInfoConfig(user.id, fields);
     const newConfig = await getKeyInfoConfig(user.id);
     setConfig(newConfig);
+  };
+
+  const handleEditSection = async (title: string, fields: { key: string; value: string }[]) => {
+    if (!user || !editingSection) return;
+    await updateCustomSection(editingSection.id, title, fields);
+    await loadSections();
+    setEditingSection(null);
+    setShowEditModal(false);
+  };
+
+  const handleEditClick = (section: DashboardSection) => {
+    setEditingSection({
+      id: section.id,
+      title: section.title,
+      fields: section.fields,
+    });
+    setShowEditModal(true);
   };
 
   const displayedSections = sections.filter(s => !pendingDeletes.includes(s.id));
@@ -264,10 +287,12 @@ export function Dashboard() {
             } else if (section.is_custom) {
               content = (
                 <CustomSection
+                  id={section.id}
                   title={section.title}
                   fields={section.fields}
                   isEditMode={isEditMode}
                   onDelete={() => handleDeleteClick(section.id, section.title)}
+                  onEdit={() => handleEditClick(section)}
                 />
               );
             }
@@ -305,6 +330,19 @@ export function Dashboard() {
           onClose={() => setShowConfigModal(false)}
           onSave={saveConfig}
           initialConfig={config}
+        />
+      )}
+      {showEditModal && editingSection && (
+        <EditSectionModal
+          isOpen={showEditModal}
+          onClose={() => {
+            setShowEditModal(false);
+            setEditingSection(null);
+          }}
+          onSave={handleEditSection}
+          sectionTitle={editingSection.title}
+          sectionFields={editingSection.fields}
+          sectionId={editingSection.id}
         />
       )}
     </div>

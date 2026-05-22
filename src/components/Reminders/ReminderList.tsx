@@ -50,7 +50,7 @@ export function RemindersList({ userId, tasks, onReminderDelete, onReminderClick
   const filteredReminders = reminders.filter(r =>
     r.reminder_name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
+  console.log('qqqqq', filteredReminders)
   if (loading) return <div className="reminders-list-loading">Chargement des rappels...</div>;
 
   return (
@@ -85,7 +85,7 @@ export function RemindersList({ userId, tasks, onReminderDelete, onReminderClick
                   onClick={() => associatedTask && onReminderClick(associatedTask)}
                   style={{ cursor: 'pointer', color: 'var(--color-primary)', textDecoration: 'underline' }}
                 >
-                  {reminder.task_title}
+                  {reminder.tasks?.title || 'Tâche inconnue'}
                 </span>
                 <div className="reminder-actions">
                   <button

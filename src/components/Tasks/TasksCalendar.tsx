@@ -24,7 +24,10 @@ export function TasksCalendar({ tasks, onTaskClick }: TasksCalendarProps) {
     if (!user) return;
     try {
       const data = await getCalendarReminders(user.id);
-      setReminders(data);
+      const uniqueReminders = Array.from(
+        new Map(data.map(reminder => [reminder.id, reminder])).values()
+      );
+      setReminders(uniqueReminders);
     } catch (error) {
       console.error('Error loading reminders:', error);
     }
@@ -43,29 +46,34 @@ export function TasksCalendar({ tasks, onTaskClick }: TasksCalendarProps) {
     return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   };
 
-  const tasksByDate = tasks.reduce((acc, task) => {
-    if (task.due_date) {
-      const dateKey = task.due_date;
-      if (!acc[dateKey]) acc[dateKey] = [];
-      acc[dateKey].push({ type: 'task', data: task });
-    }
-    return acc;
-  }, {} as Record<string, { type: string; data: any }[]>);
-
-  const remindersByDate = reminders.reduce((acc, reminder) => {
-    const dateKey = reminder.reminder_date;
-    if (!acc[dateKey]) acc[dateKey] = [];
-    acc[dateKey].push({ type: 'reminder', data: reminder });
-    return acc;
-  }, {} as Record<string, { type: string; data: any }[]>);
-
+  // Fusion correcte des tâches et des rappels sans duplication
   const itemsByDate: Record<string, { type: string; data: any }[]> = {};
-  Object.keys(tasksByDate).forEach(date => {
-    itemsByDate[date] = [...(tasksByDate[date] || []), ...(remindersByDate[date] || [])];
+
+  // Ajouter les tâches
+  tasks.forEach(task => {
+    if (task.due_date) {
+      if (!itemsByDate[task.due_date]) {
+        itemsByDate[task.due_date] = [];
+      }
+      itemsByDate[task.due_date].push({ type: 'task', data: task });
+    }
   });
-  Object.keys(remindersByDate).forEach(date => {
-    if (!itemsByDate[date]) itemsByDate[date] = [];
-    itemsByDate[date] = [...itemsByDate[date], ...(remindersByDate[date] || [])];
+
+  // Ajouter les rappels sans duplication
+  reminders.forEach(reminder => {
+    if (reminder.reminder_date) {
+      if (!itemsByDate[reminder.reminder_date]) {
+        itemsByDate[reminder.reminder_date] = [];
+      }
+
+      const exists = itemsByDate[reminder.reminder_date].some(
+        item => item.type === 'reminder' && item.data.id === reminder.id
+      );
+
+      if (!exists) {
+        itemsByDate[reminder.reminder_date].push({ type: 'reminder', data: reminder });
+      }
+    }
   });
 
   const year = currentDate.getFullYear();
@@ -122,13 +130,21 @@ export function TasksCalendar({ tasks, onTaskClick }: TasksCalendarProps) {
                     {dayItems.map((item, i) => {
                       if (item.type === 'task') {
                         return (
-                          <button key={i} className="task-item" onClick={() => onTaskClick(item.data)}>
+                          <button
+                            key={`task-${item.data.id}-${i}`}
+                            className="task-item"
+                            onClick={() => onTaskClick(item.data)}
+                          >
                             📋 {item.data.title}
                           </button>
                         );
                       } else {
                         return (
-                          <button key={i} className="reminder-item" onClick={() => handleReminderClick(item.data)}>
+                          <button
+                            key={`reminder-${item.data.id}-${i}`}
+                            className="reminder-item"
+                            onClick={() => handleReminderClick(item.data)}
+                          >
                             🔔 {item.data.reminder_name}
                           </button>
                         );
