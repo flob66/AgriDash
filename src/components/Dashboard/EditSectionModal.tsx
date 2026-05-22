@@ -23,6 +23,8 @@ export function EditSectionModal({
   const [errors, setErrors] = useState<{ title?: string; fields?: string }>({});
   const [saving, setSaving] = useState(false);
 
+  console.log('sectionId', sectionId);
+
   useEffect(() => {
     if (isOpen) {
       setTitle(sectionTitle);
