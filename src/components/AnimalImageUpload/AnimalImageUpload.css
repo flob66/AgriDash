@@ -308,6 +308,7 @@
   cursor: pointer;
   font-size: 0.9rem;
   transition: all 0.2s;
+  color: var(--color-gray-700);
 }
 
 .preview-cancel:hover:not(:disabled) {

@@ -73,6 +73,7 @@
 }
 
 .nav-link:hover {
+  color: var(--color-white);
   opacity: 0.9;
 }
 

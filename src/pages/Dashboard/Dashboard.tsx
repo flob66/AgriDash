@@ -212,28 +212,45 @@ export function Dashboard() {
           </div>
         )}
 
-        <div className="dashboard-actions">
-          <button className="btn-config" onClick={() => setShowConfigModal(true)}>
-            ⚙️ Configurer l'affichage
-          </button>
+        <div className="custom-sections-header">
+          <h2>Tableau de bord personnalisé</h2>
+          <div className="custom-actions">
+            {!isEditMode && (
+              <button className="btn-edit-mode" onClick={() => setIsEditMode(true)}>
+                ✏️ Éditer le dashboard
+              </button>
+            )}
+            <button className="btn-add-section" onClick={() => setShowAddModal(true)}>
+              + Ajouter une section
+            </button>
+            <button className="btn-config" onClick={() => setShowConfigModal(true)}>
+              ⚙️ Configurer l'affichage
+            </button>
+          </div>
         </div>
 
         {config?.showStatsCards && (
           <>
             {user && <ActiveRemindersList userId={user.id} />}
             <div className="dashboard-stats">
-              <div className="stat-card">
-                <div className="stat-value">{animalCount}</div>
-                <div className="stat-label">Animaux</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-value">{healthIssueCount}</div>
-                <div className="stat-label">Problèmes de santé</div>
-              </div>
-              <div className="stat-card">
-                <div className="stat-value">{taskCount}</div>
-                <div className="stat-label">Tâches</div>
-              </div>
+              <Link to="/animals" className="nav-link">
+                <div className="stat-card">
+                  <div className="stat-value">{animalCount}</div>
+                  <div className="stat-label">Animaux</div>
+                </div>
+              </Link>
+              <Link to="/health-history" className="nav-link">
+                <div className="stat-card">
+                  <div className="stat-value">{healthIssueCount}</div>
+                  <div className="stat-label">Problèmes de santé</div>
+                </div>
+              </Link>
+              <Link to="/tasks" className="nav-link">
+                <div className="stat-card">
+                  <div className="stat-value">{taskCount}</div>
+                  <div className="stat-label">Tâches</div>
+                </div>
+              </Link>
               <div className="stat-card">
                 <div className="stat-value">{activeReminderCount}</div>
                 <div className="stat-label">Rappels actifs</div>
@@ -258,20 +275,6 @@ export function Dashboard() {
             ))}
           </div>
         )}
-
-        <div className="custom-sections-header">
-          <h2>Tableau de bord personnalisé</h2>
-          <div className="custom-actions">
-            {!isEditMode && (
-              <button className="btn-edit-mode" onClick={() => setIsEditMode(true)}>
-                ✏️ Éditer le dashboard
-              </button>
-            )}
-            <button className="btn-add-section" onClick={() => setShowAddModal(true)}>
-              + Ajouter une section
-            </button>
-          </div>
-        </div>
 
         {displayedSections.length === 0 && !isEditMode && (
           <div className="custom-sections-empty">

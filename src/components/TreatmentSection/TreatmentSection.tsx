@@ -143,7 +143,9 @@ export const TreatmentSection: React.FC<TreatmentSectionProps> = ({ animalId }) 
 
   return (
     <div className="treatment-section">
-      <TreatmentPhotoGallery animalId={animalId} onPhotoChange={loadTreatments} />
+      {treatments?.length > 0 && (
+        <TreatmentPhotoGallery animalId={animalId} onPhotoChange={loadTreatments} />
+      )}
       
       <div className="treatment-section-header">
         <h3>Traitements</h3>

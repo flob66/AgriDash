@@ -1,58 +1,116 @@
 .custom-section {
   background: var(--color-white);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: all var(--transition-normal);
   overflow: hidden;
+  border: 1px solid var(--color-gray-100);
+  position: relative;
+}
+
+.custom-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
 }
 
 .custom-section:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-gray-200);
+}
+
+.custom-section:hover::before {
+  transform: scaleX(1);
 }
 
 .custom-section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-4) var(--spacing-5);
-  background: var(--color-gray-50);
+  padding: var(--spacing-5) var(--spacing-6);
+  background: linear-gradient(135deg, var(--color-gray-50) 0%, var(--color-white) 100%);
   border-bottom: 1px solid var(--color-gray-200);
+}
+
+.custom-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.custom-section-icon {
+  font-size: var(--font-xl);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
 }
 
 .custom-section-header h4 {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--font-lg);
+  font-weight: var(--font-semibold);
   color: var(--color-gray-800);
+  letter-spacing: -0.025em;
 }
 
-.delete-section-btn {
-  background: none;
+.custom-section-actions {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.edit-section-btn, .delete-section-btn {
+  background: transparent;
   border: none;
-  font-size: 1.125rem;
+  font-size: var(--font-lg);
   cursor: pointer;
-  padding: var(--spacing-1);
+  padding: var(--spacing-2);
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
   color: var(--color-gray-500);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.edit-section-btn:hover {
+  background: var(--color-info-light);
+  color: var(--color-info);
+  transform: translateY(-2px);
 }
 
 .delete-section-btn:hover {
   background: var(--color-error-light);
   color: var(--color-error);
+  transform: translateY(-2px);
 }
 
 .custom-section-body {
-  padding: var(--spacing-4) var(--spacing-5);
+  padding: var(--spacing-6);
 }
 
 .custom-field {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: var(--spacing-2) 0;
+  padding: var(--spacing-3) 0;
   border-bottom: 1px solid var(--color-gray-100);
+  transition: all var(--transition-fast);
+}
+
+.custom-field:hover {
+  background: var(--color-gray-50);
+  padding-left: var(--spacing-2);
+  padding-right: var(--spacing-2);
+  margin-left: calc(-1 * var(--spacing-2));
+  margin-right: calc(-1 * var(--spacing-2));
+  border-radius: var(--radius-md);
 }
 
 .custom-field:last-child {
@@ -60,22 +118,119 @@
 }
 
 .field-key {
-  font-weight: 500;
-  color: var(--color-gray-700);
-  font-size: 0.875rem;
+  font-weight: var(--font-semibold);
+  color: var(--color-primary);
+  font-size: var(--font-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .field-value {
-  color: var(--color-gray-600);
-  font-size: 0.875rem;
+  color: var(--color-gray-700);
+  font-size: var(--font-sm);
+  font-weight: var(--font-medium);
+  word-break: break-word;
+  text-align: right;
+}
+
+.custom-section-empty {
+  text-align: center;
+  padding: var(--spacing-8);
+  color: var(--color-gray-500);
+  font-size: var(--font-sm);
+}
+
+.custom-section-empty p {
+  margin: 0;
 }
 
 @media (max-width: 768px) {
+  .custom-section {
+    border-radius: var(--radius-lg);
+  }
+  
   .custom-section-header {
-    padding: var(--spacing-3) var(--spacing-4);
+    padding: var(--spacing-4);
+  }
+  
+  .custom-section-title {
+    gap: var(--spacing-2);
+  }
+  
+  .custom-section-icon {
+    font-size: var(--font-lg);
+  }
+  
+  .custom-section-header h4 {
+    font-size: var(--font-base);
+  }
+  
+  .edit-section-btn, .delete-section-btn {
+    font-size: var(--font-base);
+    width: 32px;
+    height: 32px;
+    padding: var(--spacing-1);
   }
   
   .custom-section-body {
-    padding: var(--spacing-3) var(--spacing-4);
+    padding: var(--spacing-4);
+  }
+  
+  .custom-field {
+    padding: var(--spacing-2) 0;
+  }
+  
+  .field-key, .field-value {
+    font-size: var(--font-xs);
+  }
+  
+  .custom-section-empty {
+    padding: var(--spacing-6);
+    font-size: var(--font-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .custom-section-header {
+    padding: var(--spacing-3);
+  }
+  
+  .custom-section-title {
+    gap: var(--spacing-1);
+  }
+  
+  .custom-section-icon {
+    font-size: var(--font-base);
+  }
+  
+  .custom-section-header h4 {
+    font-size: var(--font-sm);
+  }
+  
+  .edit-section-btn, .delete-section-btn {
+    font-size: var(--font-sm);
+    width: 28px;
+    height: 28px;
+  }
+  
+  .custom-section-body {
+    padding: var(--spacing-3);
+  }
+  
+  .custom-field {
+    flex-direction: column;
+    gap: var(--spacing-1);
+    padding: var(--spacing-2) 0;
+  }
+  
+  .field-value {
+    text-align: left;
+  }
+  
+  .custom-field:hover {
+    padding-left: var(--spacing-1);
+    padding-right: var(--spacing-1);
+    margin-left: calc(-1 * var(--spacing-1));
+    margin-right: calc(-1 * var(--spacing-1));
   }
 }

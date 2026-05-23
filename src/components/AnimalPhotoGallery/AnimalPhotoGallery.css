@@ -326,11 +326,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  color: var(--color-gray-700);
 }
 
 .lightbox-action-btn:hover {
   background: rgba(255, 255, 255, 0.3);
   transform: translateY(-2px);
+  color: var(--color-white)
 }
 
 .lightbox-action-btn.delete-btn:hover {
