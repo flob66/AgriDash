@@ -18,7 +18,7 @@ export function AddSectionModal({ isOpen, onClose, onSave }: AddSectionModalProp
   const validate = (): boolean => {
     const newErrors: { title?: string; fields?: string } = {};
     if (!title.trim()) newErrors.title = 'Le titre est obligatoire';
-    const hasValidField = fields.some(f => f.key.trim() !== '' && f.value.trim() !== '');
+    const hasValidField = fields.some(f => f.key.trim() !== '');
     if (!hasValidField) newErrors.fields = 'Au moins un champ clé/valeur est requis';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

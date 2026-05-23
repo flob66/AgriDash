@@ -13,7 +13,6 @@ const AnimalList = ({ animals, loading, onEdit, onDelete }: AnimalListProps) => 
     return (
       <div className="animal-list-loading">
         <div className="loading-spinner">
-          <div className="spinner"></div>
         </div>
         <p>Chargement de vos animaux...</p>
       </div>

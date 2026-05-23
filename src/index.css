@@ -25,7 +25,8 @@ a:hover {
 body {
   margin: 0;
   display: flex;
-  width: calc(100vw - 1rem);
+  width: 100vw;
+  overflow-x: hidden;
   min-width: 320px;
   min-height: 100vh;
   background: white;
@@ -106,6 +107,12 @@ button:focus-visible {
   position: relative;
 }
 
-input{
+input, select{
   color: black;
+  background-color: var(--color-white);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  filter: brightness(0);
 }

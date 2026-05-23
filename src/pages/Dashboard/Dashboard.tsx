@@ -19,8 +19,11 @@ import {
   deleteCustomSection,
   updateSectionsOrder,
   type DashboardSection,
+  type CustomField,
 } from '../../services/dashboardCustomSectionsService';
 import './Dashboard.css';
+import { EditSectionModal } from '../../components/Dashboard/EditSectionModal';
+import { updateCustomSection } from '../../services/dashboardCustomSectionsService';
 
 export function Dashboard() {
   const { user } = useAuth();
@@ -37,6 +40,8 @@ export function Dashboard() {
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [config, setConfig] = useState<KeyInfoConfig | null>(null);
   const [showConfigModal, setShowConfigModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editingSection, setEditingSection] = useState<{ id: number; title: string; fields: CustomField[] } | null>(null);
 
   const userName = user?.email?.split('@')[0] || "Utilisateur";
 
@@ -88,6 +93,7 @@ export function Dashboard() {
 
   useEffect(() => {
     if (user) loadSections();
+    console.log('dragOverIndex', dragOverIndex)
   }, [user]);
 
   const loadSections = async () => {
@@ -130,9 +136,8 @@ export function Dashboard() {
   };
 
   const handleDragOver = (e: React.DragEvent, targetIndex: number) => {
+    e.preventDefault();
     setDragOverIndex(targetIndex);
-    console.log('Drag over index:', dragOverIndex);
-    console.log('Event', e);
   };
 
   const handleDrop = (sourceId: number, targetIndex: number) => {
@@ -164,6 +169,23 @@ export function Dashboard() {
     setConfig(newConfig);
   };
 
+  const handleEditSection = async (title: string, fields: { key: string; value: string }[]) => {
+    if (!user || !editingSection) return;
+    await updateCustomSection(editingSection.id, title, fields);
+    await loadSections();
+    setEditingSection(null);
+    setShowEditModal(false);
+  };
+
+  const handleEditClick = (section: DashboardSection) => {
+    setEditingSection({
+      id: section.id,
+      title: section.title,
+      fields: section.fields,
+    });
+    setShowEditModal(true);
+  };
+
   const displayedSections = sections.filter(s => !pendingDeletes.includes(s.id));
 
   const dashboardCards = [
@@ -174,7 +196,7 @@ export function Dashboard() {
     { id: 5, title: "Rapports", description: "Analysez vos données", icon: "📊", color: "card-secondary", link: null, buttonText: "Bientôt disponible", disabled: true }
   ];
 
-  if (loading) return <div className="loading-dashboard">Chargement...</div>;
+  if (loading) return <div className="dashboard-loading">Chargement de votre tableau de bord...</div>;
 
   return (
     <div className="dashboard">
@@ -190,18 +212,32 @@ export function Dashboard() {
           </div>
         )}
 
-        <div className="dashboard-controls">
-          <button className="btn-config" onClick={() => setShowConfigModal(true)}>Configurer l'affichage</button>
+        <div className="dashboard-actions">
+          <button className="btn-config" onClick={() => setShowConfigModal(true)}>
+            ⚙️ Configurer l'affichage
+          </button>
         </div>
 
         {config?.showStatsCards && (
           <>
             {user && <ActiveRemindersList userId={user.id} />}
             <div className="dashboard-stats">
-              <div className="stat-card"><div className="stat-value">{animalCount}</div><div className="stat-label">Animaux</div></div>
-              <div className="stat-card"><div className="stat-value">{healthIssueCount}</div><div className="stat-label">Problèmes de santé</div></div>
-              <div className="stat-card"><div className="stat-value">{taskCount}</div><div className="stat-label">Tâches</div></div>
-              <div className="stat-card"><div className="stat-value">{activeReminderCount}</div><div className="stat-label">Rappels actifs</div></div>
+              <div className="stat-card">
+                <div className="stat-value">{animalCount}</div>
+                <div className="stat-label">Animaux</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-value">{healthIssueCount}</div>
+                <div className="stat-label">Problèmes de santé</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-value">{taskCount}</div>
+                <div className="stat-label">Tâches</div>
+              </div>
+              <div className="stat-card">
+                <div className="stat-value">{activeReminderCount}</div>
+                <div className="stat-label">Rappels actifs</div>
+              </div>
             </div>
           </>
         )}
@@ -226,13 +262,21 @@ export function Dashboard() {
         <div className="custom-sections-header">
           <h2>Tableau de bord personnalisé</h2>
           <div className="custom-actions">
-            {!isEditMode && <button className="btn-edit-mode" onClick={() => setIsEditMode(true)}>✏️ Éditer le dashboard</button>}
-            <button className="btn-add-section" onClick={() => setShowAddModal(true)}>+ Ajouter une section</button>
+            {!isEditMode && (
+              <button className="btn-edit-mode" onClick={() => setIsEditMode(true)}>
+                ✏️ Éditer le dashboard
+              </button>
+            )}
+            <button className="btn-add-section" onClick={() => setShowAddModal(true)}>
+              + Ajouter une section
+            </button>
           </div>
         </div>
 
         {displayedSections.length === 0 && !isEditMode && (
-          <div className="custom-sections-empty">Aucune section personnalisée. Cliquez sur "Ajouter une section".</div>
+          <div className="custom-sections-empty">
+            Aucune section personnalisée. Cliquez sur "Ajouter une section".
+          </div>
         )}
 
         <div className="custom-sections-grid">
@@ -243,10 +287,12 @@ export function Dashboard() {
             } else if (section.is_custom) {
               content = (
                 <CustomSection
+                  id={section.id}
                   title={section.title}
                   fields={section.fields}
                   isEditMode={isEditMode}
                   onDelete={() => handleDeleteClick(section.id, section.title)}
+                  onEdit={() => handleEditClick(section)}
                 />
               );
             }
@@ -269,7 +315,9 @@ export function Dashboard() {
 
         {isEditMode && (pendingDeletes.length > 0 || sections.length > 0) && (
           <div className="edit-mode-footer">
-            <button className="btn-save-changes" onClick={saveChanges}>Valider mes changements</button>
+            <button className="btn-save-changes" onClick={saveChanges}>
+              Valider mes changements
+            </button>
           </div>
         )}
       </main>
@@ -282,6 +330,19 @@ export function Dashboard() {
           onClose={() => setShowConfigModal(false)}
           onSave={saveConfig}
           initialConfig={config}
+        />
+      )}
+      {showEditModal && editingSection && (
+        <EditSectionModal
+          isOpen={showEditModal}
+          onClose={() => {
+            setShowEditModal(false);
+            setEditingSection(null);
+          }}
+          onSave={handleEditSection}
+          sectionTitle={editingSection.title}
+          sectionFields={editingSection.fields}
+          sectionId={editingSection.id}
         />
       )}
     </div>

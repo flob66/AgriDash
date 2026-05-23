@@ -5,7 +5,8 @@
   justify-content: center;
   background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
   padding: var(--spacing-4);
-  width: calc(100vw - 1rem);
+  width: 100vw;
+  overflow-x: hidden;
 }
 
 .login-container {

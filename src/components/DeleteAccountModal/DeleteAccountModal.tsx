@@ -1,43 +1,48 @@
-import { useState } from 'react'
-import { authService } from '../../services/authService'
-import './DeleteAccountModal.css'
+import { useState } from 'react';
+import { authService } from '../../services/authService';
+import { useAuth } from '../../hooks/useAuth';
+import './DeleteAccountModal.css';
 
 interface DeleteAccountModalProps {
-  onClose: () => void
-  onSuccess: () => void
+  onClose: () => void;
+  onSuccess: () => void;
 }
 
 export default function DeleteAccountModal({ onClose, onSuccess }: DeleteAccountModalProps) {
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const { user } = useAuth();
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const isGoogleUser = user?.app_metadata?.provider === 'google' ||
+    user?.identities?.some((identity: { provider: string; }) => identity.provider === 'google');
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     
-    if (!password.trim()) {
-      setError('Veuillez saisir votre mot de passe')
-      return
+    if (!isGoogleUser && !password.trim()) {
+      setError('Veuillez saisir votre mot de passe');
+      return;
     }
 
-    setLoading(true)
-    setError('')
+    setLoading(true);
+    setError('');
 
     try {
-      const result = await authService.deleteUser(password)
+      const result = await authService.deleteUser(password);
       
       if (result.success) {
-        onSuccess()
-        onClose()
+        onSuccess();
+        onClose();
       } else {
-        setError(result.error || 'Erreur lors de la suppression du compte')
+        setError(result.error || 'Erreur lors de la suppression du compte');
       }
     } catch (err) {
-      setError('Une erreur est survenue. Veuillez réessayer.')
+      setError('Une erreur est survenue. Veuillez réessayer.');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -64,21 +69,23 @@ export default function DeleteAccountModal({ onClose, onSuccess }: DeleteAccount
           </p>
 
           <form onSubmit={handleSubmit}>
-            <div className="form-group">
-              <label htmlFor="password" className="form-label">
-                Confirmez avec votre mot de passe
-              </label>
-              <input
-                type="password"
-                id="password"
-                className="form-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Saisissez votre mot de passe"
-                disabled={loading}
-                autoComplete="current-password"
-              />
-            </div>
+            {!isGoogleUser && (
+              <div className="form-group">
+                <label htmlFor="password" className="form-label">
+                  Confirmez avec votre mot de passe
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  className="form-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Saisissez votre mot de passe"
+                  disabled={loading}
+                  autoComplete="current-password"
+                />
+              </div>
+            )}
 
             {error && (
               <div className="error-message">
@@ -115,5 +122,5 @@ export default function DeleteAccountModal({ onClose, onSuccess }: DeleteAccount
         </div>
       </div>
     </div>
-  )
+  );
 }

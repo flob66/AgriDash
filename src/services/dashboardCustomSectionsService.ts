@@ -125,6 +125,44 @@ export async function createCustomSection(
   };
 }
 
+export async function updateCustomSection(
+  sectionId: number,
+  title: string,
+  fields: CustomField[]
+): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Non authentifié');
+
+  const { error: updateSectionError } = await supabase
+    .from('dashboard_sections')
+    .update({ title: title })
+    .eq('id', sectionId)
+    .eq('user_id', user.id);
+
+  if (updateSectionError) throw updateSectionError;
+
+  const { error: deleteFieldsError } = await supabase
+    .from('dashboard_section_fields')
+    .delete()
+    .eq('section_id', sectionId);
+
+  if (deleteFieldsError) throw deleteFieldsError;
+
+  const fieldsToInsert = fields.map(field => ({
+    section_id: sectionId,
+    key: field.key,
+    value: field.value,
+    field_type: 'text',
+    is_enabled: true,
+  }));
+
+  const { error: insertFieldsError } = await supabase
+    .from('dashboard_section_fields')
+    .insert(fieldsToInsert);
+
+  if (insertFieldsError) throw insertFieldsError;
+}
+
 export async function deleteCustomSection(sectionId: number): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('Non authentifié');
