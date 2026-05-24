@@ -11,6 +11,7 @@
   font-size: var(--font-lg);
   color: var(--color-gray-600);
   background: var(--color-gray-50);
+  width: 100vw;
 }
 
 .dashboard-content {

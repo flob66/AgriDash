@@ -139,7 +139,7 @@ const AnimalPhotoGallery = ({ animalId, onPhotoChange }: AnimalPhotoGalleryProps
               className="cancel-upload-btn"
               onClick={() => setShowUpload(false)}
             >
-              Annuler
+              Annuler téléversement
             </button>
           </div>
         )}

@@ -322,6 +322,7 @@
   cursor: pointer;
   font-size: 0.875rem;
   transition: all var(--transition-fast);
+  color: var(--color-gray-700);
 }
 
 .lightbox-action-btn.delete-btn:hover {

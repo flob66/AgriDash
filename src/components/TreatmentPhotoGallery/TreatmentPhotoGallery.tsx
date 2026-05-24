@@ -184,7 +184,7 @@ export function TreatmentPhotoGallery({ animalId, onPhotoChange }: TreatmentPhot
                   setUploadFile(null);
                 }}
               >
-                Annuler
+                Annuler upload téléversement
               </button>
             </div>
           </div>

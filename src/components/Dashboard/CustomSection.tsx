@@ -11,11 +11,14 @@ interface CustomSectionProps {
 }
 
 export function CustomSection({ id, title, fields, isEditMode, onDelete, onEdit }: CustomSectionProps) {
-  console.log('id', id)
+  console.log('id', id);
   return (
     <div className="custom-section">
       <div className="custom-section-header">
-        <h4>{title}</h4>
+        <div className="custom-section-title">
+          <span className="custom-section-icon">📋</span>
+          <h4>{title}</h4>
+        </div>
         <div className="custom-section-actions">
           {isEditMode && onEdit && (
             <button className="edit-section-btn" onClick={onEdit} title="Modifier cette section">
@@ -30,12 +33,18 @@ export function CustomSection({ id, title, fields, isEditMode, onDelete, onEdit 
         </div>
       </div>
       <div className="custom-section-body">
-        {fields.map((field, index) => (
-          <div key={index} className="custom-field">
-            <span className="field-key">{field.key}</span>
-            <span className="field-value">{field.value}</span>
+        {fields.length === 0 ? (
+          <div className="custom-section-empty">
+            <p>Aucune information disponible</p>
           </div>
-        ))}
+        ) : (
+          fields.map((field, index) => (
+            <div key={index} className="custom-field">
+              <span className="field-key">{field.key}</span>
+              <span className="field-value">{field.value || '—'}</span>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

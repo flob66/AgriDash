@@ -153,7 +153,9 @@ export const HealthIssueSection: React.FC<HealthIssueSectionProps> = ({ animalId
 
   return (
     <div className="health-issue-section">
-      <HealthIssuePhotoGallery animalId={animalId} onPhotoChange={loadHealthIssues} />
+      {healthIssues?.length > 0 && (
+        <HealthIssuePhotoGallery animalId={animalId} onPhotoChange={loadHealthIssues} />
+      )}
 
       <div className="health-issue-section-header">
         <h3>Problèmes de santé</h3>

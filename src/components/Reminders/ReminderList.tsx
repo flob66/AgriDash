@@ -50,7 +50,6 @@ export function RemindersList({ userId, tasks, onReminderDelete, onReminderClick
   const filteredReminders = reminders.filter(r =>
     r.reminder_name.toLowerCase().includes(searchTerm.toLowerCase())
   );
-  console.log('qqqqq', filteredReminders)
   if (loading) return <div className="reminders-list-loading">Chargement des rappels...</div>;
 
   return (
