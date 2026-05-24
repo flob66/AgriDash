@@ -11,6 +11,7 @@ interface CustomSectionProps {
 }
 
 export function CustomSection({ id, title, fields, isEditMode, onDelete, onEdit }: CustomSectionProps) {
+  console.log('id', id);
   return (
     <div className="custom-section">
       <div className="custom-section-header">
