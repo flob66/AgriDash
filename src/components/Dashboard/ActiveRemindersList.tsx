@@ -46,7 +46,7 @@ export function ActiveRemindersList({ userId }: ActiveRemindersListProps) {
               <div className="reminder-details">
                 <span>📅 {new Date(reminder.reminder_date).toLocaleDateString('fr-FR')}</span>
                 <span>⏰ {daysLeft <= 0 ? 'Aujourd\'hui' : `J-${daysLeft}`}</span>
-                <span>📌 {reminder.task_title}</span>
+                <span>📌 {reminder.tasks.title}</span>
               </div>
             </div>
           );

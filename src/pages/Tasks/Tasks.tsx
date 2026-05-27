@@ -48,6 +48,12 @@ export function Tasks() {
     applyFiltersAndSort();
   }, [allTasks, searchQuery, sortOrder]);
 
+  useEffect(() => {
+    if (infoTaskId) {
+      loadTaskReminders(infoTaskId);
+    }
+  }, [infoTaskId]);
+
   const loadTasks = async () => {
     if (!user) return;
     try {
@@ -76,12 +82,6 @@ export function Tasks() {
       setLoadingReminders(false);
     }
   };
-
-  useEffect(() => {
-    if (infoTaskId) {
-      loadTaskReminders(infoTaskId);
-    }
-  }, [infoTaskId]);
 
   const applyFiltersAndSort = () => {
     let tasks = [...allTasks];
@@ -141,6 +141,9 @@ export function Tasks() {
       await deleteTask(deletingTask.id);
       showMessage('success', 'Tâche supprimée avec succès');
       setDeletingTask(null);
+      if (infoTaskId === deletingTask.id) {
+        setInfoTaskId(null);
+      }
       await loadTasks();
     } catch (error) {
       showMessage('error', 'Erreur lors de la suppression');
@@ -154,7 +157,13 @@ export function Tasks() {
     try {
       await createReminder(user.id, taskId, name, date);
       showMessage('success', 'Rappel créé avec succès');
-      if (infoTaskId) await loadTaskReminders(infoTaskId);
+      setShowReminderModal(false);
+      setTimeout(async () => {
+        if (infoTaskId) {
+          await loadTaskReminders(infoTaskId);
+        }
+        await loadTasks();
+      }, 1500);
     } catch (error) {
       showMessage('error', 'Erreur lors de la création du rappel');
       throw error;
@@ -168,7 +177,12 @@ export function Tasks() {
       await deleteReminder(deletingReminder.id);
       showMessage('success', 'Rappel supprimé avec succès');
       setDeletingReminder(null);
-      if (infoTaskId) await loadTaskReminders(infoTaskId);
+      setTimeout(async () => {
+        if (infoTaskId) {
+          await loadTaskReminders(infoTaskId);
+        }
+        await loadTasks();
+      }, 1500);
     } catch (error) {
       showMessage('error', 'Erreur lors de la suppression du rappel');
     } finally {
@@ -224,7 +238,14 @@ export function Tasks() {
           <RemindersList
             userId={user.id}
             tasks={allTasks}
-            onReminderDelete={() => loadTasks()}
+            onReminderDelete={() => {
+              setTimeout(async () => {
+                await loadTasks();
+                if (infoTaskId) {
+                  await loadTaskReminders(infoTaskId);
+                }
+              }, 1500);
+            }}
             onReminderClick={(task) => setInfoTaskId(task.id)}
           />
         )}
@@ -259,6 +280,7 @@ export function Tasks() {
       />
 
       <ReminderModal isOpen={showReminderModal} tasks={allTasks} onClose={() => setShowReminderModal(false)} onSave={handleCreateReminder} />
+      
       <DeleteReminderModal isOpen={!!deletingReminder} reminderName={deletingReminder?.reminder_name || ''} onConfirm={handleDeleteReminder} onCancel={() => setDeletingReminder(null)} isDeleting={isDeletingReminder} />
     </div>
   );

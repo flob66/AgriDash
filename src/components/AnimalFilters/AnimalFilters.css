@@ -142,6 +142,7 @@
 .sort-controls {
   display: flex;
   gap: var(--spacing-3);
+  max-height: 34px;
 }
 
 .sort-select {
@@ -278,3 +279,4 @@
     font-size: var(--font-base);
   }
 }
+

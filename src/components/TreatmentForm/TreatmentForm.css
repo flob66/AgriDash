@@ -161,3 +161,7 @@
     width: 100%;
   }
 }
+
+.selected-file{
+  color: var(--color-gray-700);
+}
