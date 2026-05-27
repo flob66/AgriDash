@@ -37,6 +37,7 @@ export function Account() {
 
       if (error) throw error;
       setProfile(data);
+      console.log('profile', profile)
     } catch (error) {
       console.error('Erreur chargement profil:', error);
     } finally {
@@ -73,6 +74,7 @@ export function Account() {
     );
   }
 
+  console.log('qqqqq', user)
   return (
     <div>
       <Header />
@@ -97,7 +99,7 @@ export function Account() {
               <div className="info-icon">👨‍🌾</div>
               <div className="info-content">
                 <label>Nom complet</label>
-                <p>{profile?.full_name || 'Non renseigné'}</p>
+                <p>{user?.user_metadata?.full_name || 'Non renseigné'}</p>
               </div>
             </div>
             
@@ -105,7 +107,7 @@ export function Account() {
               <div className="info-icon">📅</div>
               <div className="info-content">
                 <label>Membre depuis</label>
-                <p>{profile?.created_at ? formatDate(profile.created_at) : 'Non renseigné'}</p>
+                <p>{user?.created_at ? formatDate(user.created_at) : 'Non renseigné'}</p>
               </div>
             </div>
           </div>

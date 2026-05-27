@@ -346,3 +346,64 @@
     font-size: var(--font-sm);
   }
 }
+
+.animal-form select {
+  width: 100%;
+  padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) var(--spacing-8);
+  border: 2px solid var(--color-gray-200);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-base);
+  font-family: inherit;
+  transition: all var(--transition-fast);
+  background-color: var(--color-white);
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right var(--spacing-3) center;
+  background-size: var(--font-lg);
+}
+
+.animal-form select:hover {
+  border-color: var(--color-gray-300);
+}
+
+.animal-form select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.animal-form select.error {
+  border-color: var(--color-error);
+  background-color: var(--color-error-light);
+}
+
+.animal-form select.error:focus {
+  box-shadow: 0 0 0 3px var(--color-error-light);
+}
+
+.animal-form select option {
+  padding: var(--spacing-2);
+  font-size: var(--font-base);
+  font-family: inherit;
+  background-color: var(--color-white);
+  color: var(--color-gray-900);
+}
+
+.animal-form select option:checked {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.animal-form select option[value=""] {
+  color: var(--color-gray-400);
+}
+
+@media (max-width: 768px) {
+  .animal-form select {
+    padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-7);
+    font-size: var(--font-sm);
+    background-size: var(--font-base);
+  }
+}

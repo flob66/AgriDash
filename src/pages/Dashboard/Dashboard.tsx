@@ -76,7 +76,7 @@ export function Dashboard() {
           })(),
           getKeyInfoConfig(user.id)
         ]);
-        console.log('Stats data:', statsData);
+        console.log('statsData', statsData);
         setAnimalCount(counts.animalCount);
         setHealthIssueCount(counts.healthCount);
         setTaskCount(tasks.length);
@@ -93,7 +93,6 @@ export function Dashboard() {
 
   useEffect(() => {
     if (user) loadSections();
-    console.log('dragOverIndex', dragOverIndex)
   }, [user]);
 
   const loadSections = async () => {
@@ -138,6 +137,7 @@ export function Dashboard() {
   const handleDragOver = (e: React.DragEvent, targetIndex: number) => {
     e.preventDefault();
     setDragOverIndex(targetIndex);
+    console.log('dragOverIndex', dragOverIndex)
   };
 
   const handleDrop = (sourceId: number, targetIndex: number) => {
@@ -197,6 +197,8 @@ export function Dashboard() {
   ];
 
   if (loading) return <div className="dashboard-loading">Chargement de votre tableau de bord...</div>;
+
+  let hasShownKeyInfo = false;
 
   return (
     <div className="dashboard">
@@ -284,6 +286,11 @@ export function Dashboard() {
 
         <div className="custom-sections-grid">
           {displayedSections.map((section, idx) => {
+            if (section.title === 'key_info') {
+              if (hasShownKeyInfo) return null;
+              hasShownKeyInfo = true;
+            }
+
             let content = null;
             if (section.title === 'key_info' && user && config) {
               content = <KeyInfoSection userId={user.id} config={config} />;

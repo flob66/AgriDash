@@ -11,6 +11,16 @@ interface AnimalFormProps {
   onCancel: () => void;
 }
 
+const speciesOptions = [
+  { value: '', label: 'Sélectionner une espèce', icon: '🐾' },
+  { value: 'Vache', label: 'Vache', icon: '🐄' },
+  { value: 'Mouton', label: 'Mouton', icon: '🐑' },
+  { value: 'Chèvre', label: 'Chèvre', icon: '🐐' },
+  { value: 'Cheval', label: 'Cheval', icon: '🐴' },
+  { value: 'Poule', label: 'Poule', icon: '🐔' },
+  { value: 'Cochon', label: 'Cochon', icon: '🐷' },
+];
+
 const AnimalForm = ({ initialData, onSubmit, onCancel }: AnimalFormProps) => {
   const [formData, setFormData] = useState({
     name: '',
@@ -58,7 +68,7 @@ const AnimalForm = ({ initialData, onSubmit, onCancel }: AnimalFormProps) => {
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
     if (errors[name]) {
@@ -68,6 +78,11 @@ const AnimalForm = ({ initialData, onSubmit, onCancel }: AnimalFormProps) => {
 
   const handlePhotoChange = () => {
     setRefreshGallery(prev => prev + 1);
+  };
+
+  const getSelectedSpeciesIcon = () => {
+    const selected = speciesOptions.find(opt => opt.value === formData.species);
+    return selected ? selected.icon : '🐾';
   };
 
   return (
@@ -108,16 +123,22 @@ const AnimalForm = ({ initialData, onSubmit, onCancel }: AnimalFormProps) => {
               Espèce
             </label>
             <div className="input-wrapper">
-              <span className="input-icon">🐾</span>
-              <input
-                type="text"
+              <span className="input-icon">{getSelectedSpeciesIcon()}</span>
+              <select
                 id="species"
                 name="species"
                 value={formData.species}
                 onChange={handleChange}
-                placeholder="Ex: Vache, Mouton, Chèvre..."
-              />
+                className={errors.species ? 'error' : ''}
+              >
+                {speciesOptions.map(option => (
+                  <option key={option.value} value={option.value}>
+                    {option.icon} {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
+            {errors.species && <span className="error-text">{errors.species}</span>}
           </div>
 
           <div className="form-group">

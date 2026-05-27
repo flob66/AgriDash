@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import type { Treatment } from '../../services/treatmentService';
 import './TreatmentList.css';
 
@@ -13,6 +13,36 @@ export const TreatmentList: React.FC<TreatmentListProps> = ({
   onEdit,
   onDelete
 }) => {
+  const [lightboxImage, setLightboxImage] = useState<{ url: string; title: string } | null>(null);
+
+  useEffect(() => {
+    if (lightboxImage) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [lightboxImage]);
+
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      setLightboxImage(null);
+    }
+  };
+
+  useEffect(() => {
+    if (lightboxImage) {
+      window.addEventListener('keydown', handleKeyDown);
+    } else {
+      window.removeEventListener('keydown', handleKeyDown);
+    }
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [lightboxImage]);
+
   if (treatments.length === 0) {
     return (
       <div className="treatment-list-empty">
@@ -64,76 +94,102 @@ export const TreatmentList: React.FC<TreatmentListProps> = ({
     }
   };
 
-  const handleViewPhoto = (photoUrl: string) => {
-    window.open(photoUrl, '_blank');
+  const handleViewPhoto = (photoUrl: string, treatmentName: string) => {
+    setLightboxImage({ url: photoUrl, title: treatmentName });
+  };
+
+  const closeLightbox = () => {
+    setLightboxImage(null);
   };
 
   return (
-    <div className="treatment-list">
-      <div className="treatment-list-header">
-        <div className="header-name">Nom du traitement</div>
-        <div className="header-frequency">Fréquence</div>
-        <div className="header-end-date">Date de fin</div>
-        <div className="header-photo">Photo</div>
-        <div className="header-document">Document</div>
-        <div className="header-actions">Actions</div>
+    <>
+      <div className="treatment-list">
+        <div className="treatment-list-header">
+          <div className="header-name">Nom du traitement</div>
+          <div className="header-frequency">Fréquence</div>
+          <div className="header-end-date">Date de fin</div>
+          <div className="header-photo">Photo</div>
+          <div className="header-document">Document</div>
+          <div className="header-actions">Actions</div>
+        </div>
+
+        {treatments.map((treatment) => (
+          <div key={treatment.id} className="treatment-item">
+            <div className="item-name">
+              <strong>{treatment.treatment_name}</strong>
+            </div>
+            <div className="item-frequency">
+              {treatment.frequency || 'Non spécifiée'}
+            </div>
+            <div className="item-end-date">
+              {formatDate(treatment.end_date)}
+            </div>
+            <div className="item-photo">
+              {treatment.photo_url ? (
+                <button 
+                  className="btn-view-photo"
+                  onClick={() => handleViewPhoto(treatment.photo_url!, treatment.treatment_name)}
+                  title="Voir la photo"
+                >
+                  🖼️ Voir photo
+                </button>
+              ) : (
+                <span className="no-photo">Aucune</span>
+              )}
+            </div>
+            <div className="item-document">
+              {treatment.document_url ? (
+                <button 
+                  className="btn-download-document"
+                  onClick={() => handleDownloadDocument(treatment.document_url!, treatment.treatment_name)}
+                  title="Télécharger le document"
+                >
+                  📄 Télécharger PDF
+                </button>
+              ) : (
+                <span className="no-document">Aucun</span>
+              )}
+            </div>
+            <div className="item-actions">
+              <button 
+                className="btn-edit"
+                onClick={() => onEdit(treatment)}
+                title="Modifier"
+              >
+                ✏️
+              </button>
+              <button 
+                className="btn-delete"
+                onClick={() => onDelete(treatment)}
+                title="Supprimer"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {treatments.map((treatment) => (
-        <div key={treatment.id} className="treatment-item">
-          <div className="item-name">
-            <strong>{treatment.treatment_name}</strong>
-          </div>
-          <div className="item-frequency">
-            {treatment.frequency || 'Non spécifiée'}
-          </div>
-          <div className="item-end-date">
-            {formatDate(treatment.end_date)}
-          </div>
-          <div className="item-photo">
-            {treatment.photo_url ? (
-              <button 
-                className="btn-view-photo"
-                onClick={() => handleViewPhoto(treatment.photo_url!)}
-                title="Voir la photo"
-              >
-                🖼️ Voir photo
-              </button>
-            ) : (
-              <span className="no-photo">Aucune</span>
-            )}
-          </div>
-          <div className="item-document">
-            {treatment.document_url ? (
-              <button 
-                className="btn-download-document"
-                onClick={() => handleDownloadDocument(treatment.document_url!, treatment.treatment_name)}
-                title="Télécharger le document"
-              >
-                📄 Télécharger PDF
-              </button>
-            ) : (
-              <span className="no-document">Aucun</span>
-            )}
-          </div>
-          <div className="item-actions">
-            <button 
-              className="btn-edit"
-              onClick={() => onEdit(treatment)}
-              title="Modifier"
-            >
-              ✏️
+      {lightboxImage && (
+        <div className="lightbox-overlay" onClick={closeLightbox}>
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <button className="lightbox-close" onClick={closeLightbox}>
+              ✕
             </button>
-            <button 
-              className="btn-delete"
-              onClick={() => onDelete(treatment)}
-              title="Supprimer"
-            >
-              🗑️
-            </button>
+            <img
+              src={lightboxImage.url}
+              alt={lightboxImage.title}
+              className="lightbox-image"
+            />
+            <div className="lightbox-footer">
+              <div className="lightbox-info">
+                <span>{lightboxImage.title}</span>
+              </div>
+            </div>
           </div>
         </div>
-      ))}
-    </div>
+      )}
+    </>
   );
 };
