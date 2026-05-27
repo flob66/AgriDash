@@ -37,6 +37,7 @@ export function Account() {
 
       if (error) throw error;
       setProfile(data);
+      console.log('profile', profile)
     } catch (error) {
       console.error('Erreur chargement profil:', error);
     } finally {

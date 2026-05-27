@@ -76,6 +76,7 @@ export function Dashboard() {
           })(),
           getKeyInfoConfig(user.id)
         ]);
+        console.log('statsData', statsData);
         setAnimalCount(counts.animalCount);
         setHealthIssueCount(counts.healthCount);
         setTaskCount(tasks.length);
@@ -136,6 +137,7 @@ export function Dashboard() {
   const handleDragOver = (e: React.DragEvent, targetIndex: number) => {
     e.preventDefault();
     setDragOverIndex(targetIndex);
+    console.log('dragOverIndex', dragOverIndex)
   };
 
   const handleDrop = (sourceId: number, targetIndex: number) => {

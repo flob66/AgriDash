@@ -123,6 +123,7 @@ export const TreatmentSection: React.FC<TreatmentSectionProps> = ({ animalId }) 
           });
         }
         showMessage('success', 'Traitement ajouté avec succès');
+        console.log('newTreatment', newTreatment)
       }
 
       await loadTreatments();
