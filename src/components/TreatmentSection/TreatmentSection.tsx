@@ -1,4 +1,3 @@
-// src/components/TreatmentSection/TreatmentSection.tsx
 import React, { useState, useEffect } from 'react';
 import { type Treatment, treatmentService } from '../../services/treatmentService';
 import { TreatmentForm } from '../TreatmentForm/TreatmentForm';
@@ -63,24 +62,31 @@ export const TreatmentSection: React.FC<TreatmentSectionProps> = ({ animalId }) 
   }, file?: File, photoFile?: File) => {
     try {
       if (editingTreatment) {
+        let updatedDocumentUrl = editingTreatment.document_url;
+        let updatedPhotoUrl = editingTreatment.photo_url;
+        
         if (file) {
-          await treatmentService.updateTreatmentDocument(editingTreatment.id, file);
+          const treatmentWithDoc = await treatmentService.updateTreatmentDocument(editingTreatment.id, file);
+          updatedDocumentUrl = treatmentWithDoc.document_url;
         }
         
         if (photoFile) {
-          await treatmentService.updateTreatmentPhoto(editingTreatment.id, photoFile);
+          const treatmentWithPhoto = await treatmentService.updateTreatmentPhoto(editingTreatment.id, photoFile);
+          updatedPhotoUrl = treatmentWithPhoto.photo_url;
         }
         
         await treatmentService.updateTreatment(editingTreatment.id, {
           treatment_name: data.treatment_name,
           frequency: data.frequency,
           end_date: data.end_date,
-          document_url: data.document_url,
-          photo_url: data.photo_url
+          document_url: updatedDocumentUrl,
+          photo_url: updatedPhotoUrl
         });
         
         showMessage('success', 'Traitement modifié avec succès');
       } else {
+        let newTreatment: Treatment | null = null;
+        
         if (file && photoFile) {
           const treatmentData = {
             animal_id: animalId,
@@ -91,22 +97,23 @@ export const TreatmentSection: React.FC<TreatmentSectionProps> = ({ animalId }) 
           
           const treatmentWithDoc = await treatmentService.createTreatmentWithDocument(file, treatmentData);
           await treatmentService.updateTreatmentPhoto(treatmentWithDoc.id, photoFile);
+          newTreatment = treatmentWithDoc;
         } else if (file) {
-          await treatmentService.createTreatmentWithDocument(file, {
+          newTreatment = await treatmentService.createTreatmentWithDocument(file, {
             animal_id: animalId,
             treatment_name: data.treatment_name,
             frequency: data.frequency,
             end_date: data.end_date
           });
         } else if (photoFile) {
-          await treatmentService.createTreatmentWithPhoto(photoFile, {
+          newTreatment = await treatmentService.createTreatmentWithPhoto(photoFile, {
             animal_id: animalId,
             treatment_name: data.treatment_name,
             frequency: data.frequency,
             end_date: data.end_date
           });
         } else {
-          await treatmentService.createTreatment({
+          newTreatment = await treatmentService.createTreatment({
             animal_id: animalId,
             treatment_name: data.treatment_name,
             frequency: data.frequency,

@@ -63,22 +63,27 @@ export const HealthIssueSection: React.FC<HealthIssueSectionProps> = ({ animalId
   }, file?: File, photoFile?: File) => {
     try {
       if (editingHealthIssue) {
+        let updatedDocumentUrl = editingHealthIssue.document_url;
+        let updatedPhotoUrl = editingHealthIssue.photo_url;
+        
         if (file) {
-          await healthIssueService.updateHealthIssueDocument(editingHealthIssue.id, file);
+          const issueWithDoc = await healthIssueService.updateHealthIssueDocument(editingHealthIssue.id, file);
+          updatedDocumentUrl = issueWithDoc.document_url;
         }
-
+        
         if (photoFile) {
-          await healthIssueService.updateHealthIssuePhoto(editingHealthIssue.id, photoFile);
+          const issueWithPhoto = await healthIssueService.updateHealthIssuePhoto(editingHealthIssue.id, photoFile);
+          updatedPhotoUrl = issueWithPhoto.photo_url;
         }
-
+        
         await healthIssueService.updateHealthIssue(editingHealthIssue.id, {
           name: data.name,
           symptoms: data.symptoms,
           duration: data.duration,
           date: data.date,
           treatment: data.treatment,
-          photo_url: data.photo_url,
-          document_url: data.document_url,
+          photo_url: updatedPhotoUrl,
+          document_url: updatedDocumentUrl,
           animal_id: animalId
         });
         showMessage('success', 'Problème de santé modifié avec succès');
