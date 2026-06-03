@@ -64,7 +64,7 @@ export function EditSectionModal({
     if (!validate()) return;
     setSaving(true);
     try {
-      const validFields = fields.filter(f => f.key.trim() !== '' && f.value.trim() !== '');
+      const validFields = fields.filter(f => f.key.trim() !== '');
       await onSave(title.trim(), validFields);
       onClose();
     } catch (error) {
